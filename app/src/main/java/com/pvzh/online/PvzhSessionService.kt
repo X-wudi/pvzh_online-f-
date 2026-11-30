@@ -1,4 +1,5 @@
 package com.pvzh.online
+
 import com.pvzh.online.FridaBridge
 import android.app.Notification
 import android.app.NotificationChannel
@@ -47,12 +48,17 @@ class PvzhSessionService : Service() {
             relayPort = intent.getIntExtra(EXTRA_PORT, 0),
             relayTls = intent.getBooleanExtra(EXTRA_TLS, true)
         )
-        try {
+       try {
     RelayTunnel.start(session)
-    val fridaBridge = FridaBridge()
-    val res = fridaBridge.attachAndLoad(this, session)
-    if (res.startsWith("OK:")) {
-        fridaBridge.attachAndLoadRaw(this, "agents/unlock_cards_agent.js")
+    // 把frida单独包一层，注入失败不影响联机隧道
+    try {
+        val fridaBridge = FridaBridge()
+        val res = fridaBridge.attachAndLoad(this, session)
+        if (res.startsWith("OK:")) {
+            fridaBridge.attachAndLoadRaw(this, "agents/unlock_cards_agent.js")
+        }
+    } catch (_: Exception) {
+        // Frida加载出错，只丢弃注入，中继联机继续运行
     }
 } catch (_: Exception) {
     stopSelf()
