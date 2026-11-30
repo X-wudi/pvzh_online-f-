@@ -60,7 +60,17 @@ object FridaBridge {
         check("__PVZH_CFG__" !in source) { "Agent 配置模板替换失败" }
         return source
     }
+    fun buildRawAgentSource(
+    context: Context,
+    asset: String
+): String {
+    return context.assets.open(asset)
+        .bufferedReader().use { it.readText() }
+}
 
+fun attachAndLoadRaw(context: Context, asset: String): String {
+    return loadSource(buildRawAgentSource(context, asset))
+}
     /** L3/L4: attach to the Gadget and load the configured agent. */
     fun attachAndLoad(
         context: Context,
