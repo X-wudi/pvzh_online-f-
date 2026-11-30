@@ -1,5 +1,5 @@
 package com.pvzh.online
-
+import com.pvzh.online.FridaBridge
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -48,13 +48,16 @@ class PvzhSessionService : Service() {
             relayTls = intent.getBooleanExtra(EXTRA_TLS, true)
         )
         try {
-            RelayTunnel.start(session)
-        } catch (_: Exception) {
-            stopSelf()
-            return START_NOT_STICKY
-        }
-        return START_STICKY
+    RelayTunnel.start(session)
+    val fridaBridge = FridaBridge()
+    val res = fridaBridge.attachAndLoad(this, session)
+    if (res.startsWith("OK:")) {
+        fridaBridge.attachAndLoadRaw(this, "agents/unlock_cards_agent.js")
     }
+} catch (_: Exception) {
+    stopSelf()
+    return START_NOT_STICKY
+}
 
     override fun onDestroy() {
         RelayTunnel.close()
